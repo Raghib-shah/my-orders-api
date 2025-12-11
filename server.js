@@ -30,11 +30,26 @@ for (let i = 1; i <= 10000; i++) {
 app.post("/api/order/trackstatus", (req, res) => {
   const { orderId } = req.body;
 
-  if (!orderId) return res.status(400).json({ error: "orderId required" });
+  if (!orderId) {
+    console.log("Request missing orderId:", req.body);
+    return res.status(400).json({ error: "orderId required" });
+  }
 
-  const order = orders.find(o => o.orderId === orderId);
-  if (!order) return res.status(404).json({ error: "Order not found" });
+  const numericOrderId = Number(orderId);
 
+  if (isNaN(numericOrderId)) {
+    console.log("Invalid orderId received:", orderId);
+    return res.status(400).json({ error: "Invalid orderId" });
+  }
+
+  const order = orders.find(o => o.orderId === numericOrderId);
+
+  if (!order) {
+    console.log("Order not found for orderId:", numericOrderId);
+    return res.status(404).json({ error: "Order not found" });
+  }
+
+  console.log("Order found:", order);
   return res.json(order);
 });
 
